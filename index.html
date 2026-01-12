@@ -1,0 +1,139 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#0b1220" />
+<title>Daily Smile Generator ❄️</title>
+<style>
+body { margin:0; font-family: -apple-system, system-ui, Segoe UI, Roboto, Arial;
+background: #0b1220; color: #e8eefc; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 28px 18px; }
+.card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+border-radius: 16px; padding: 18px; }
+h1 { margin: 0 0 8px; font-size: 22px; font-weight: 800; letter-spacing: .2px; }
+.sub { opacity:.86; margin: 0 0 18px; }
+.msg { font-size: 20px; line-height: 1.35; padding: 14px 14px; border-radius: 14px;
+background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.10); }
+.row { display:flex; gap:10px; margin-top: 14px; flex-wrap: wrap; }
+button { border: 0; border-radius: 12px; padding: 12px 14px; font-size: 16px;
+background: #e8eefc; color: #0b1220; font-weight: 800; cursor:pointer; }
+button.secondary { background: rgba(255,255,255,.10); color:#e8eefc;
+border: 1px solid rgba(255,255,255,.14); font-weight: 700; }
+.tiny { opacity:.7; font-size: 13px; margin-top: 12px; }
+.footer { margin-top: 16px; opacity:.85; font-size: 14px; }
+.pill { display:inline-block; padding: 4px 10px; border-radius: 999px;
+background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+font-size: 12px; opacity: .9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<div class="pill">for niña invierno ❄️</div>
+<h1>Daily Smile Generator ❄️</h1>
+<p class="sub">Un mensajito random, suavecito y sin presión.</p>
+
+<div id="msg" class="msg">Toca “Generate” para empezar.</div>
+
+<div class="row">
+<button id="btn">Generate ❄️</button>
+<button id="copy" class="secondary">Copy</button>
+<button id="share" class="secondary">Share</button>
+</div>
+
+<div class="tiny" id="counter">Ejecuciones: 0</div>
+<div class="footer">— Nehe</div>
+</div>
+</div>
+
+<script>
+// Mensajes SIN emojis: coqueteo leve, nada cursi, mix ES/EN
+const MESSAGES = [
+"Niña invierno: hoy el algoritmo decidió pasar a saludar.",
+"No sé en qué momento, pero me estás empezando a gustar. Suave, sin prisa.",
+"Me gusta hablar con vos. Se me queda la conversación en la cabeza.",
+"Solo vengo a aportar un poquito de calma a tu día hola y adios.",
+"Tu energía es de las que se notan incluso cuando no decís nada qeu cool sos.",
+"Si hoy entrenás, que te salga bonito. Si no, que el día te trate bien.",
+"Me di cuenta de que sonrío cuando veo tu nombre clase loqueeera.",
+"No es un mensaje importante. Solo es un buen momento para acordarme de vos adiosssss.",
+"Hay algo en tu forma de estar en el mundo que se siente bien.",
+"Me caés tan bien que hasta mi modo serio se distrae con vos hahahaha.",
+"Hoy pensé: qué bien se siente hablar con alguien así al chile.",
+"Niña invierno, vos tenés ese equilibrio raro entre fuerte y tranquila que rrrarrrooo.",
+"I’m not trying to be intense. I just like talking to you.",
+"You have a very good kind of presence. That’s all.",
+"If this pops up at the right time, it did its job.",
+"A veces me dan ganas de contarte cosas pequeñas del día. Sos muy cool.",
+"Me gusta cómo te apasionás por lo que hacés. Se nota.",
+"No vengo a decir nada grande. Solo: holaaaaaa.",
+"I hope your day feels lighter after this generar :P.",
+"You’re becoming one of my favorite distractions.",
+"Niña invierno. Espero este no sea el primer Generate. us labios son preciosos. Ima kiss you FYI",
+"Si hoy fue pesado, mañana lo hacemos más leve.",
+"Me estoy acostumbrando a que me guste hablar con vos.",
+"Te estoy comenzando a pensar mucho lol.",
+"Hoy te quedaría bien cualquier plan, pero uno que incluya reír más todavía.",
+"I’ll keep it simple: you’re easy to like.",
+"Hay personas con las que uno se siente a gusto. Vos sos de esas.",
+"Me gusta tu disciplina. Y también tu forma de ser, la verdad.",
+"I’m low-key glad we’re talking. Best thing of my 2026.",
+"Niña invierno, este mensaje no pide nada. Solo aparece para decirte que sos linda."
+];
+
+const msgEl = document.getElementById("msg");
+const counterEl = document.getElementById("counter");
+
+// Estado local: evita repetir el último y guarda conteo
+let state = {
+last: localStorage.getItem("last_msg") || "",
+runs: parseInt(localStorage.getItem("runs") || "0", 10)
+};
+
+function pickMessage() {
+const pool = MESSAGES.filter(m => m !== state.last);
+return pool.length
+? pool[Math.floor(Math.random() * pool.length)]
+: MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
+}
+
+function renderNew() {
+const m = pickMessage();
+state.last = m;
+state.runs += 1;
+
+localStorage.setItem("last_msg", state.last);
+localStorage.setItem("runs", String(state.runs));
+
+msgEl.textContent = m;
+counterEl.textContent = `Ejecuciones: ${state.runs}`;
+}
+
+document.getElementById("btn").addEventListener("click", renderNew);
+
+document.getElementById("copy").addEventListener("click", async () => {
+try {
+await navigator.clipboard.writeText(msgEl.textContent);
+counterEl.textContent = `Copiado ✅ | Ejecuciones: ${state.runs}`;
+setTimeout(() => counterEl.textContent = `Ejecuciones: ${state.runs}`, 900);
+} catch {
+alert("No se pudo copiar automático. Mantén presionado el texto y copiá manual.");
+}
+});
+
+document.getElementById("share").addEventListener("click", async () => {
+const text = msgEl.textContent;
+try {
+if (navigator.share) {
+await navigator.share({ title: "Daily Smile Generator ❄️", text });
+} else {
+alert("Tu navegador no soporta compartir automático. Copiá el mensaje.");
+}
+} catch {}
+});
+
+counterEl.textContent = `Ejecuciones: ${state.runs}`;
+</script>
+</body>
+</html>
