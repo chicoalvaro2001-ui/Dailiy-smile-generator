@@ -1,0 +1,386 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#0b1220" />
+<title>Daily Smile Generator</title>
+
+<style>
+html, body { height: 100%; }
+body{
+  margin:0;
+  font-family:-apple-system, system-ui, Segoe UI, Roboto, Arial;
+  color:#e8eefc;
+  background:
+    radial-gradient(1200px 900px at 12% 10%, rgba(90,160,255,.26), transparent 60%),
+    radial-gradient(900px 700px at 88% 18%, rgba(190,120,255,.22), transparent 55%),
+    radial-gradient(1100px 800px at 40% 95%, rgba(90,255,220,.16), transparent 55%),
+    linear-gradient(180deg, #060912 0%, #0a1020 45%, #060912 100%);
+  overflow:hidden;
+}
+body::before{
+  content:"";
+  position:fixed; inset:0; pointer-events:none;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.10) 0 1px, transparent 2px) 0 0/140px 140px,
+    radial-gradient(circle, rgba(255,255,255,.06) 0 1px, transparent 2px) 70px 50px/200px 200px;
+  opacity:.35;
+}
+body::after{
+  content:"";
+  position:fixed; inset:-25%; pointer-events:none;
+  background: conic-gradient(from 210deg at 30% 40%,
+    rgba(120,160,255,.45),
+    rgba(120,255,220,.28),
+    rgba(190,120,255,.38),
+    rgba(120,160,255,.45)
+  );
+  filter: blur(70px);
+  opacity:.5;
+  animation: drift 16s ease-in-out infinite alternate;
+}
+@keyframes drift{
+  0%{ transform: translate(-3%,-2%) rotate(-5deg) scale(1.08); }
+  100%{ transform: translate(4%,3%) rotate(5deg) scale(1.16); }
+}
+
+.wrap{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 18px;
+  position:relative;
+  z-index:1;
+}
+.card{
+  width:min(560px, 100%);
+  background: rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:18px;
+  padding:22px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 28px 90px rgba(0,0,0,.55);
+}
+
+.pill{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:999px;
+  background: rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.16);
+  font-size:12px;
+  opacity:.9;
+  margin-bottom:8px;
+}
+
+h1{
+  margin:0 0 6px;
+  font-size:22px;
+  font-weight:900;
+}
+.sub{
+  opacity:.85;
+  margin:0 0 16px;
+}
+
+.msg{
+  font-size:20px;
+  line-height:1.35;
+  padding:14px;
+  border-radius:14px;
+  background: rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.14);
+  animation: pop .25s ease-out;
+}
+@keyframes pop{
+  from{ opacity:.2; transform: translateY(6px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+
+.row{
+  display:flex;
+  gap:10px;
+  margin-top:14px;
+  flex-wrap:wrap;
+}
+
+button{
+  border:0;
+  border-radius:12px;
+  padding:12px 16px;
+  font-size:15px;
+  background:#e8eefc;
+  color:#0b1220;
+  font-weight:900;
+  cursor:pointer;
+}
+button:active{ transform: translateY(1px) scale(.99); }
+
+button.secondary{
+  background: rgba(255,255,255,.14);
+  color:#e8eefc;
+  border:1px solid rgba(255,255,255,.22);
+  font-weight:800;
+}
+
+.meta{
+  display:flex;
+  gap:14px;
+  margin-top:14px;
+  font-size:13px;
+  opacity:.8;
+}
+
+.favs{
+  margin-top:14px;
+}
+.favs h2{
+  margin:0 0 8px;
+  font-size:13px;
+  font-weight:800;
+  opacity:.85;
+}
+.favlist{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-height:180px;
+  overflow:auto;
+}
+.favitem{
+  padding:10px 12px;
+  border-radius:12px;
+  background: rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.10);
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+.favbtn{
+  background: transparent;
+  color:#e8eefc;
+  border:1px solid rgba(255,255,255,.18);
+  padding:6px 10px;
+  border-radius:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.footer{
+  margin-top:14px;
+  opacity:.85;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="pill">for my winter girl ❄️</div>
+
+    <h1>Smile Generator</h1>
+    <p class="sub">A small message for a gorgeous girl.</p>
+
+    <div id="msg" class="msg">Tap “Generate” to begin.</div>
+
+    <div class="row">
+      <button id="btn">Generate</button>
+      <button id="copy" class="secondary">Copy</button>
+      <button id="save" class="secondary">Save ⭐</button>
+      <button id="mode" class="secondary">Mode: Random</button>
+    </div>
+
+    <div class="meta">
+      <div id="counter">Runs: 0</div>
+      <div id="savedCount">Favorites: 0</div>
+    </div>
+
+    <div class="favs">
+      <h2>Favorites</h2>
+      <div class="favlist" id="favlist"></div>
+    </div>
+
+    <div class="footer">— Nehe</div>
+  </div>
+</div>
+
+<script>
+const MESSAGES = [
+  "Sos una muñequita. Don't ever let anyone call you like that solo doña Iris y yo obvioooooo",
+  "Si me dejas verte muy seguido, el brillo de tus ojos me van a terminar conquistando ",
+  "Tenes unos ojitos demasiados preciosos. Brillaban en la oscuridad del cine",
+  "Hoy toca cancion, Señorita invierno copie y pegue en el browser de su preferencia este URL:https://www.youtube.com/watch?v=UCF9oHXhDMU&list=RDUCF9oHXhDMU&start_radio=1 ",
+  "Hoy me tenes que contar un secreto tuyo que nadie mas sepa, sin que yo me de cuenta que es por este mensaje LOL",
+  "Cada dia me cuesta mas describirte en adjetivos sos tan vosssss haha",
+  "Prompt de chiste: Que le dice una iguana a otra iguana? Somos iguanitaaaaas. Bueno al menos se intento",
+  "No se si esto cuenta como algo importante, pero se siente bien que nos escribamos diario a lo legal",
+  "I’m not debugging feelings, but somehow you make things run smoother Nay.",
+  "https://www.youtube.com/watch?v=seYKJZ9xAyY&list=RDseYKJZ9xAyY&start_radio=1   Ponete tus auriculares cerra los ojos y escucha seminare",
+  "Te pienso mientras programo eso si es random seamos honestos",
+  "Tenia una ganas de besarte maaaal en el cine insooooolito, bastaaaaaa",
+  "I’m not trying to be deep, just comfortable. You feel like a safe place to land YKWIM?",
+  "Mandame una foto tuya sonriendo en este momento please, creo que la necesito",
+  "Escuchame una cosa, admiti de una vez que hiciste trampa en el piedra papel o tijeraaaaaas",
+  "TENEMOS QUE COMER CARNEEEEEEE",
+  "Esta bieeen lo admito me da un poco de miedo que me hagas una llave y me rompas algo :(.",
+  "Esto no es flirting, es existing nicely.",
+  "Ese piercing en el ombligo es de bandidas hahahaha ",
+  "Ok lo admito, si vos fueras 365 yo amaria ser Global admin",
+  "Este es un warning, si te aparece avisame por wp, te tengo que hacer 5 preguntas",
+  "Prompt de rolita: https://www.youtube.com/watch?v=VSWSnIcnoH4&list=RDVSWSnIcnoH4&start_radio=1 spinettagod siuuuu",
+  "Dia de imagen: https://imgur.com/a/ndRItTo abri ese link",
+  "Hoy toca inhalar, exhalar y avisar. Si le aparece este prompt notifiqueme con urgencia, se ha ganado un premio por concursar en la ruleta",
+  "Oyeeee señoraaaa calmeseeee que si me maleo la enamoro y yo no se si ud quiere eso haha",
+  "No todo necesita una actualización urgente. Pero cuando las frases se repitan avisame que meto mas y ya",
+  "Quisieras mejorarle o agregarle algo a esto? ponerle mas colores? imagenes? botones? avisame hahaha",
+  "Daleeee la Siosca me quemo, pero si quiero que seas mi baby Nay",
+  "Oles espectacularrrrrr",
+  "Esta semana todo te va a salir bieeeeeeeen y la otra tambieeeeeeen",
+  "Me gusta la idea de irte conociendo sin apuro, dejando que las cosas se acomoden solas.",
+  "Prompt de pelicula: Tenes que ver Jerry Maguire es de Tom Cruise. You will love it",
+  "No te beso porque soy respetuoso. Pero ganas no faltan niña contacto 0",
+  "Como podes ir  por la vida con esa skin? sos preciosaaaa.",
+  "Low drama, good energy that's what we have for 2day.",
+  "Cantares 4:7",
+  "Pensarte cuando me levanto, ya es parte de mi rutina, estas segura que no te llevaste pelos mios? Ya esto huele a Niquinohomo.",
+  "Eyling marca en el teclado de tu celular: *#06# y me mandas captura",
+  "te gusto? al menos te atraigo? daale ya me conoces un poquito mejor se honesta",
+  "Modo simple activado. Sos bella period",
+  "Yo ni se como coquetear, me tenes viendo tutoriales para ver si mejoro en algo, INSOOOOLITO",
+  "Nada urgente. Nada intenso solo vos, yo y un fresco de pitahaya",
+  "Todo bien si hoy vamos despacio is just the two of us: https://www.youtube.com/watch?v=6POZlJAZsok&list=RD6POZlJAZsok&start_radio=1",
+  "Ok me canse, si me gustan los animales pero es un secreto no lo divulgues -.-* ",
+  "Cual es tu helaaaado favvoriiitoooo?",
+  "Tengo cositas de alfalfa : https://www.youtube.com/shorts/gN1TxO741oA",
+  "Are you gonna be my girl?",
+  "Este prompt es para que nos chuliemos, notificame te guadecir 3 cosas que me fascinan de vos"
+];
+
+const msgEl = document.getElementById("msg");
+const counterEl = document.getElementById("counter");
+const savedCountEl = document.getElementById("savedCount");
+const favListEl = document.getElementById("favlist");
+const modeBtn = document.getElementById("mode");
+
+let state = {
+  last: localStorage.getItem("last_msg") || "",
+  runs: parseInt(localStorage.getItem("runs") || "0", 10),
+  favorites: JSON.parse(localStorage.getItem("favorites") || "[]"),
+  mode: localStorage.getItem("mode") || "random",
+  dailyDate: localStorage.getItem("dailyDate") || "",
+  dailyMsg: localStorage.getItem("dailyMsg") || ""
+};
+
+const today = () => new Date().toISOString().slice(0,10);
+
+function shuffle(arr){
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function resetBag(){
+  state.bag = shuffle([...MESSAGES]);
+  state.bagIndex = 0;
+  localStorage.setItem("bag", JSON.stringify(state.bag));
+  localStorage.setItem("bagIndex", String(state.bagIndex));
+}
+
+function pickRandom(){
+  // Si la bolsa está vacía o cambió el tamaño (agregaste/quitas mensajes), se reinicia
+  if (!Array.isArray(state.bag) || state.bag.length !== MESSAGES.length) {
+    resetBag();
+  }
+
+  // Si ya se usaron todos, reinicia (vuelve a barajar)
+  if (state.bagIndex >= state.bag.length) {
+    resetBag();
+  }
+
+  const m = state.bag[state.bagIndex];
+  state.bagIndex += 1;
+
+  localStorage.setItem("bagIndex", String(state.bagIndex));
+  return m;
+}
+
+
+function getDaily(){
+  const t = today();
+  if (state.dailyDate !== t) {
+    state.dailyMsg = pickRandom();
+    state.dailyDate = t;
+    localStorage.setItem("dailyMsg", state.dailyMsg);
+    localStorage.setItem("dailyDate", state.dailyDate);
+  }
+  return state.dailyMsg;
+}
+
+function renderMessage(text){
+  msgEl.textContent = text;
+  msgEl.style.animation = "none";
+  msgEl.offsetHeight;
+  msgEl.style.animation = null;
+}
+
+function renderUI(){
+  counterEl.textContent = `Runs: ${state.runs}`;
+  savedCountEl.textContent = `Favorites: ${state.favorites.length}`;
+  modeBtn.textContent = `Mode: ${state.mode === "daily" ? "Daily" : "Random"}`;
+
+  favListEl.innerHTML = "";
+  state.favorites.slice().reverse().forEach((t, i) => {
+    const row = document.createElement("div");
+    row.className = "favitem";
+    row.innerHTML = `<div>${t}</div>`;
+    const b = document.createElement("button");
+    b.className = "favbtn";
+    b.textContent = "X";
+    b.onclick = () => {
+      state.favorites.splice(state.favorites.length - 1 - i, 1);
+      localStorage.setItem("favorites", JSON.stringify(state.favorites));
+      renderUI();
+    };
+    row.appendChild(b);
+    favListEl.appendChild(row);
+  });
+}
+
+document.getElementById("btn").onclick = () => {
+  const m = state.mode === "daily" ? getDaily() : pickRandom();
+  state.last = m;
+  state.runs++;
+  localStorage.setItem("last_msg", m);
+  localStorage.setItem("runs", state.runs);
+  renderMessage(m);
+  renderUI();
+};
+
+document.getElementById("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(msgEl.textContent); } catch {}
+};
+
+document.getElementById("save").onclick = () => {
+  const t = msgEl.textContent.trim();
+  if (t && !state.favorites.includes(t)) {
+    state.favorites.push(t);
+    localStorage.setItem("favorites", JSON.stringify(state.favorites));
+    renderUI();
+  }
+};
+
+modeBtn.onclick = () => {
+  state.mode = state.mode === "daily" ? "random" : "daily";
+  localStorage.setItem("mode", state.mode);
+  renderUI();
+};
+
+renderUI();
+</script>
+</body>
+</html>
